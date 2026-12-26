@@ -1,6 +1,6 @@
 // Emberfall Vale — traversal systems: rideable horse, sailboats, glider.
 // The vale can be crossed four ways: on foot, by horse cart, on horseback
-// from the village stable, under sail on Mirror Lake and the harbour cove,
+// from the village stable, under sail on 明镜湖 and the harbour cove,
 // or gliding down from the castle hill and the lighthouse cliff. This module
 // builds and animates the mounts; main.js owns input, physics and state.
 'use strict';
@@ -158,7 +158,7 @@ const Traversal = (() => {
 
   // ---- sailboats ----------------------------------------------------------
   // A clinker-built dinghy with mainsail, jib, pennant, stern lantern and a
-  // foam wake. Two are moored in the vale: Mirror Lake and Lantern Harbour.
+  // foam wake. Two are moored in the vale: 明镜湖 and 提灯港.
   function buildSailboat(scene, x, z, heading, sailColour) {
     const g = new THREE.Group();
     const hullMat = mat(0x7a4a28), trimMat = mat(0x51627e);

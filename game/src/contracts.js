@@ -1,7 +1,7 @@
 // Emberfall Vale — the village notice board and its six side contracts.
 // Each contract tracks a real system in the vale: fishing, coin hunting,
 // visiting homes, gliding, sailing and galloping. Progress lives on the HUD
-// panel; completing all six earns the Vale Contract Master achievement.
+// panel; completing all six earns the 山谷契约大师 achievement.
 'use strict';
 const Contracts = (() => {
   const H = Vale.heightAt;
@@ -13,17 +13,17 @@ const Contracts = (() => {
 
   // progress(state) returns [current, target]; done when current >= target.
   const LIST = [
-    { id: 'trout', name: 'Trout for Fisher Wren', goal: 'catch 3 fish',
+    { id: 'trout', name: '给渔夫雷恩的鳟鱼', goal: '钓到 3 条鱼',
       progress: (s) => [Math.min(s.fish, 3), 3] },
-    { id: 'coins', name: 'The Coin Collector', goal: 'gather 8 golden coins',
+    { id: 'coins', name: '金币收藏家', goal: '收集 8 枚金币',
       progress: (s) => [Math.min(s.coins, 8), 8] },
-    { id: 'hearths', name: 'Hearth & Home', goal: 'step inside 3 different homes',
+    { id: 'hearths', name: '炉火与家', goal: '走进 3 栋不同的房屋',
       progress: (s) => [Math.min(s.stats.homes.size, 3), 3] },
-    { id: 'flight', name: 'First Flight', goal: 'glide 150 m from a high place',
+    { id: 'flight', name: '第一次飞行', goal: '从高处滑翔 150 米',
       progress: (s) => [Math.min(Math.floor(s.stats.glide), 150), 150] },
-    { id: 'sail', name: 'Sail the Vale Waters', goal: 'sail 200 m by boat',
+    { id: 'sail', name: '扬帆山谷水域', goal: '乘船航行 200 米',
       progress: (s) => [Math.min(Math.floor(s.stats.sail), 200), 200] },
-    { id: 'gallop', name: 'Gallop the Amber Road', goal: 'ride the horse 250 m',
+    { id: 'gallop', name: '疾驰琥珀之路', goal: '骑马 250 米',
       progress: (s) => [Math.min(Math.floor(s.stats.gallop), 250), 250] },
   ];
   const doneCount = (state) => LIST.filter((c) => state.contractsDone[c.id]).length;
@@ -70,7 +70,7 @@ const Contracts = (() => {
     const list = document.getElementById('contractList');
     const head = document.getElementById('contractHead');
     if (!list || !head) return;
-    head.textContent = `📜 Contracts ${doneCount(state)}/${LIST.length}`;
+    head.textContent = `📜 契约 ${doneCount(state)}/${LIST.length}`;
     list.innerHTML = LIST.map((c) => {
       const [cur, target] = c.progress(state);
       const done = !!state.contractsDone[c.id];

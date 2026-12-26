@@ -76,10 +76,10 @@ const Extras = (() => {
   }
   function houseName(bx, bz) {
     const P = Vale.PLACES;
-    if (Math.hypot(bx - P.lighthouse.x, bz - P.lighthouse.z) < 34) return "Keeper's Cottage";
-    if (Math.hypot(bx - P.harbour.x, bz - P.harbour.z) < 34) return 'Harbour Cottage';
-    if (Math.hypot(bx - P.farm.x, bz - P.farm.z) < 30) return 'Wheat Farmhouse';
-    return 'Village Cottage';
+    if (Math.hypot(bx - P.lighthouse.x, bz - P.lighthouse.z) < 34) return "守塔人小屋";
+    if (Math.hypot(bx - P.harbour.x, bz - P.harbour.z) < 34) return '港口小屋';
+    if (Math.hypot(bx - P.farm.x, bz - P.farm.z) < 30) return '麦田农舍';
+    return '村中小屋';
   }
 
   // ---- enterable house shell + wall colliders with a door gap ------------
@@ -143,17 +143,336 @@ const Extras = (() => {
   const interiorCache = {};
   const INTERIOR_STYLE = {
     cottage: { W: 11, D: 8.4, wall: 0xf0dfc0, wains: 0x8a6238, floor: 0x9a6b3a, npc: [0x7a4a8a, 0x5a3570],
-      line: '“Mind the cat, traveller — the hearth is warm if you need a rest.”' },
+      line: '“小心别踩到猫，旅人——炉火正暖，累了就歇歇。”' },
     keeper: { W: 9.4, D: 9.4, wall: 0xd9d2c2, wains: 0x51627e, floor: 0x7d5a34, npc: [0xc94f4f, 0x8a3b2e],
-      line: 'Keeper Sella: “Charts, oil and spare wicks — everything the light needs.”' },
+      line: '守塔人塞拉: “海图、灯油、备用灯芯——灯塔需要的都在这儿。”' },
     barn: { W: 13, D: 9.4, wall: 0xc9a06a, wains: 0x7a4a28, floor: 0xa87f46, npc: [0xb5502f, 0x7a3a22],
-      line: 'Farmer Tobin: “Hay, tools and the harvest — mind you don’t wake the hens.”' },
+      line: '农夫托宾: “干草、工具和收成都在这儿——别吵醒母鸡。”' },
     mill: { W: 10, D: 10, wall: 0xe6d7b8, wains: 0x6d4a2a, floor: 0x8f683c, npc: [0x53a05a, 0x35703c],
-      line: 'Miller Ana: “The sails turn, the stones grind, the village eats.”' },
-    hall: { W: 16, D: 10.4, wall: 0xb8ac98, wains: 0x5d4a3a, floor: 0x6e5233, npc: [0x51627e, 0x33404d],
-      line: 'Steward Rowan: “Ravenkeep’s hall stands ready for the beacon feast.”' },
+      line: '磨坊主安娜: “风帆转，石磨碾，村里人就有饭吃。”' },
+    hall: { W: 26, D: 17, wall: 0xb8ac98, wains: 0x5d4a3a, floor: 0x6e5233, npc: [0x51627e, 0x33404d],
+      line: '管家罗文: “鸦堡大厅已经备好，就等灯塔庆典了。”' },
   };
+  // ---- 鸦堡大厅: a proper castle hall, not a cottage with banners -------
+  // Stone tile floor, red carpet, pillared nave, throne dais, great
+  // fireplace, tapestries, chandeliers, feast tables, and a staircase up
+  // to a balcony treasure vault (brass key by the fireplace, chest above).
+  function buildCastleInterior(entry) {
+    let room = interiorCache.hall;
+    if (!room) {
+      const W = 26, D = 17, Hh = 7.4;
+      const scene = new THREE.Scene();
+      scene.background = new THREE.Color(0x1d1712);
+      scene.add(new THREE.HemisphereLight(0xffe2b8, 0x4a3a2c, 0.62));
+      const moon = new THREE.DirectionalLight(0xbfd4ff, 0.35);
+      moon.position.set(8, 12, -6); scene.add(moon);
+      const collidersLocal = [];
+      const solid = (x, z, hw, hd) => collidersLocal.push({ x, z, hw, hd });
+      const B = (w, h, d, c, x, y, z, ry = 0) => { const m = box(w, h, d, c, x, y, z, ry); m.castShadow = false; scene.add(m); return m; };
+      const C = (rt, rb, h, c, x, y, z, seg = 12) => { const m = cyl(rt, rb, h, c, x, y, z, seg); m.castShadow = false; scene.add(m); return m; };
+      const gold = new THREE.MeshPhongMaterial({ color: 0xffd166, emissive: 0x775500, shininess: 120 });
+      // Checker stone floor + red carpet aisle to the throne.
+      for (let ix = 0; ix < 13; ix++) for (let iz = 0; iz < 9; iz++)
+        B(2, 0.18, 1.9, (ix + iz) % 2 ? 0x8d8272 : 0x776c5c, -12 + ix * 2, -0.09, -7.6 + iz * 1.9);
+      B(3.4, 0.07, 13.5, 0x8a2f2b, 0, 0.04, 0.6);
+      B(3.9, 0.05, 13.9, 0xd9a441, 0, 0.02, 0.6);
+      for (let i = 0; i < 7; i++) {
+        const dia = new THREE.Mesh(new THREE.OctahedronGeometry(0.34, 0),
+          new THREE.MeshBasicMaterial({ color: 0xffd98a }));
+        dia.scale.set(1, 0.18, 1); dia.position.set(0, 0.1, 6 - i * 1.9); scene.add(dia);
+      }
+      // Stone walls with pilasters, arched glowing windows, tapestries.
+      B(W, Hh, 0.4, 0x9a8f7c, 0, Hh / 2, -D / 2);
+      B(0.4, Hh, D, 0x938873, -W / 2, Hh / 2, 0);
+      B(0.4, Hh, D, 0x938873, W / 2, Hh / 2, 0);
+      const segW = (W - 2.2) / 2;
+      B(segW, Hh, 0.4, 0x9a8f7c, -(1.1 + segW / 2), Hh / 2, D / 2);
+      B(segW, Hh, 0.4, 0x9a8f7c, 1.1 + segW / 2, Hh / 2, D / 2);
+      B(2.2, Hh - 3.4, 0.4, 0x9a8f7c, 0, 3.4 + (Hh - 3.4) / 2, D / 2);
+      const doorPanel = B(2.0, 3.4, 0.18, 0x4a3220, 0, 1.7, D / 2 + 0.06);
+      for (const s of [-1, 1]) {
+        B(0.28, 3.6, 0.5, 0x6d5a40, s * 1.18, 1.8, D / 2);
+        const ring = new THREE.Mesh(new THREE.TorusGeometry(0.24, 0.05, 7, 16), gold);
+        ring.position.set(s * 0.55, 1.7, D / 2 - 0.12); scene.add(ring);
+      }
+      B(2.8, 0.34, 0.55, 0x6d5a40, 0, 3.58, D / 2);
+      // Vaulted ceiling beams + hanging banners.
+      for (let i = -2; i <= 2; i++) B(0.42, 0.5, D, 0x4a3421, i * 5.2, Hh - 0.25, 0);
+      B(W, 0.3, D, 0x5d4a38, 0, Hh + 0.12, 0);
+      function tapestry(x, y, z, ry, col, emblemCol) {
+        const g = new THREE.Group(); g.position.set(x, y, z); g.rotation.y = ry;
+        const cloth = box(2.5, 4.4, 0.09, col, 0, 0, 0); cloth.castShadow = false; g.add(cloth);
+        const trim = box(2.7, 0.24, 0.12, 0xd9a441, 0, 2.28, 0); trim.castShadow = false; g.add(trim);
+        const trim2 = box(2.7, 0.24, 0.12, 0xd9a441, 0, -2.28, 0); trim2.castShadow = false; g.add(trim2);
+        const em = new THREE.Mesh(new THREE.OctahedronGeometry(0.72, 0),
+          new THREE.MeshBasicMaterial({ color: emblemCol }));
+        em.scale.z = 0.22; em.position.set(0, 0.65, 0.1); g.add(em);
+        const crow = box(1.15, 0.28, 0.08, emblemCol, 0, -0.85, 0.08); crow.castShadow = false; g.add(crow);
+        scene.add(g); return g;
+      }
+      tapestry(-5.6, 4.15, -D / 2 + 0.32, 0, 0x8a2f2b, 0xffd98a);
+      tapestry(5.6, 4.15, -D / 2 + 0.32, 0, 0x33455e, 0xffd98a);
+      tapestry(-W / 2 + 0.32, 4.15, 3.4, Math.PI / 2, 0x33455e, 0xf3e5c8);
+      tapestry(W / 2 - 0.32, 4.15, 6.2, -Math.PI / 2, 0x8a2f2b, 0xf3e5c8);
+      // Tall arched windows (glowing panes + mullions) on both side walls.
+      function tallWindow(x, z, ry) {
+        const g = new THREE.Group(); g.position.set(x, 4.5, z); g.rotation.y = ry;
+        const pane = new THREE.Mesh(new THREE.BoxGeometry(1.7, 3.9, 0.08),
+          new THREE.MeshBasicMaterial({ color: 0xffe0a0 }));
+        g.add(pane);
+        const arch = new THREE.Mesh(new THREE.CylinderGeometry(0.85, 0.85, 0.08, 16, 1, false, 0, Math.PI),
+          new THREE.MeshBasicMaterial({ color: 0xffe0a0 }));
+        arch.rotation.x = Math.PI / 2; arch.rotation.z = Math.PI / 2; arch.position.y = 1.95; g.add(arch);
+        for (const [w, h, fx, fy] of [[1.95, 0.2, 0, 2.0], [1.95, 0.2, 0, -2.0], [0.2, 4.2, -0.92, 0], [0.2, 4.2, 0.92, 0], [0.1, 3.9, 0, 0], [1.7, 0.1, 0, 0.7], [1.7, 0.1, 0, -0.7]]) {
+          const m = box(w, h, 0.14, 0x4a3421, fx, fy, 0.06); m.castShadow = false; g.add(m);
+        }
+        scene.add(g);
+      }
+      tallWindow(-W / 2 + 0.3, -3.6, Math.PI / 2);
+      tallWindow(-W / 2 + 0.3, 6.4, Math.PI / 2);
+      tallWindow(W / 2 - 0.3, 1.2, -Math.PI / 2);
+      // Pillared nave with capitals and torch sconces.
+      const torchFlames = [];
+      for (const sx of [-7.6, 7.6]) for (const pz of [-3.6, 0.6, 4.8]) {
+        C(0.62, 0.78, Hh - 0.8, 0xa79c8c, sx, (Hh - 0.8) / 2, pz, 14);
+        B(1.75, 0.5, 1.75, 0x8d8272, sx, 0.25, pz);
+        B(1.75, 0.55, 1.75, 0x8d8272, sx, Hh - 1.05, pz);
+        solid(sx, pz, 0.85, 0.85);
+        const tx = sx + (sx < 0 ? 0.85 : -0.85);
+        C(0.09, 0.13, 0.85, 0x3d2817, tx, 3.15, pz, 7);
+        const flame = new THREE.Mesh(new THREE.ConeGeometry(0.3, 0.85, 8),
+          new THREE.MeshBasicMaterial({ color: 0xffa63d }));
+        flame.position.set(tx, 3.85, pz); scene.add(flame); torchFlames.push(flame);
+        const tl = new THREE.PointLight(0xff9a3d, 0.55, 13, 1.4);
+        tl.position.set(tx, 4.0, pz); scene.add(tl);
+      }
+      // Throne dais: steps, high-backed throne, crow banner, braziers.
+      B(8.6, 0.3, 3.4, 0x8d8272, 0, 0.15, -6.55);
+      B(7.2, 0.3, 2.7, 0x9a8f7c, 0, 0.45, -6.85);
+      B(5.6, 0.3, 2.1, 0xa79c8c, 0, 0.75, -7.1);
+      B(3.2, 0.09, 3.0, 0x8a2f2b, 0, 0.94, -6.8);
+      const throne = new THREE.Group(); throne.position.set(0, 0.9, -7.35); scene.add(throne);
+      const tAdd = (m) => { m.castShadow = false; throne.add(m); return m; };
+      tAdd(box(1.9, 0.55, 1.5, 0x6d2f2b, 0, 0.75, 0.25));
+      tAdd(box(1.7, 3.6, 0.4, 0x4a3421, 0, 2.35, -0.5));
+      tAdd(box(1.35, 2.9, 0.18, 0x8a2f2b, 0, 2.3, -0.26));
+      for (const s of [-1, 1]) {
+        tAdd(box(0.34, 1.15, 1.45, 0x4a3421, s * 1.02, 1.25, 0.25));
+        const orb = new THREE.Mesh(new THREE.SphereGeometry(0.27, 12, 9), gold);
+        orb.position.set(s * 1.02, 1.98, 0.85); throne.add(orb);
+        tAdd(cyl(0.14, 0.18, 4.3, 0x6d4a2a, s * 1.0, 2.15, -0.55, 9));
+        const finial = new THREE.Mesh(new THREE.ConeGeometry(0.3, 0.85, 9), gold);
+        finial.position.set(s * 1.0, 4.72, -0.55); throne.add(finial);
+      }
+      const crownEmblem = new THREE.Mesh(new THREE.OctahedronGeometry(0.55, 0),
+        new THREE.MeshBasicMaterial({ color: 0xffd98a }));
+      crownEmblem.scale.z = 0.3; crownEmblem.position.set(0, 3.55, -0.12); throne.add(crownEmblem);
+      solid(0, -7.3, 1.35, 0.85);
+      for (const s of [-1, 1]) {
+        C(0.55, 0.38, 1.25, 0x3d3d44, s * 3.1, 1.5, -6.1, 10);
+        const bf = new THREE.Mesh(new THREE.ConeGeometry(0.48, 1.15, 8),
+          new THREE.MeshBasicMaterial({ color: 0xff9a3d }));
+        bf.position.set(s * 3.1, 2.62, -6.1); scene.add(bf); torchFlames.push(bf);
+        const bl = new THREE.PointLight(0xff9a3d, 0.8, 15, 1.3);
+        bl.position.set(s * 3.1, 3.0, -6.1); scene.add(bl);
+        solid(s * 3.1, -6.1, 0.62, 0.62);
+      }
+      // Great fireplace on the left wall: stone surround, mantel, fire.
+      const fx = -W / 2 + 0.95;
+      B(1.7, 4.6, 5.2, 0x7d7466, fx, 2.3, -1.2);
+      B(1.15, 2.3, 3.1, 0x241a12, fx + 0.45, 1.2, -1.2);
+      B(2.0, 0.34, 5.8, 0x6d4a2a, fx + 0.15, 3.55, -1.2);
+      B(1.9, 0.22, 5.6, 0x8d8272, fx + 0.35, 0.11, -1.2);
+      for (const s of [-0.8, 0, 0.8]) {
+        const log = C(0.19, 0.19, 1.9, 0x4a3220, fx + 0.75, 0.42, -1.2 + s * 0.7, 8);
+        log.rotation.x = Math.PI / 2; log.rotation.z = s * 0.35;
+      }
+      const fire = new THREE.Mesh(new THREE.ConeGeometry(0.85, 2.0, 9),
+        new THREE.MeshBasicMaterial({ color: 0xff8a2a }));
+      fire.position.set(fx + 0.8, 1.35, -1.2); scene.add(fire);
+      const fire2 = new THREE.Mesh(new THREE.ConeGeometry(0.52, 1.45, 9),
+        new THREE.MeshBasicMaterial({ color: 0xffd166 }));
+      fire2.position.set(fx + 0.88, 1.12, -0.85); scene.add(fire2);
+      const fireLight = new THREE.PointLight(0xff9a3d, 1.7, 24, 1.25);
+      fireLight.position.set(fx + 2.2, 2.4, -1.2); scene.add(fireLight);
+      solid(fx, -1.2, 1.0, 2.75);
+      // Mantel dressing: candlesticks, shield, portrait of the old lord.
+      for (const s of [-1, 1]) {
+        C(0.07, 0.12, 0.75, 0xffd98a, fx + 0.25, 4.1, -1.2 + s * 2.25, 8);
+        const cf = new THREE.Mesh(new THREE.ConeGeometry(0.13, 0.42, 7),
+          new THREE.MeshBasicMaterial({ color: 0xffc978 }));
+        cf.position.set(fx + 0.25, 4.68, -1.2 + s * 2.25); scene.add(cf); torchFlames.push(cf);
+      }
+      const shield = C(0.95, 0.95, 0.14, 0x33455e, fx + 0.95, 5.35, -1.2, 18);
+      shield.rotation.z = Math.PI / 2;
+      const shieldEmblem = new THREE.Mesh(new THREE.OctahedronGeometry(0.45, 0),
+        new THREE.MeshBasicMaterial({ color: 0xffd98a }));
+      shieldEmblem.scale.x = 0.25; shieldEmblem.position.set(fx + 1.06, 5.35, -1.2); scene.add(shieldEmblem);
+      // Two long feast tables with benches, goblets, roast and candles.
+      const pickups = [];
+      function addPickup(kind, x, y, z, label) {
+        const g = new THREE.Group(); g.position.set(x, y, z); scene.add(g);
+        let mesh;
+        if (kind === 'key') {
+          mesh = new THREE.Group();
+          const bow = new THREE.Mesh(new THREE.TorusGeometry(0.3, 0.09, 8, 18), gold); mesh.add(bow);
+          const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 0.95, 8), gold);
+          shaft.position.y = -0.68; mesh.add(shaft);
+          const tooth = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.14, 0.1), gold);
+          tooth.position.set(0.17, -1.02, 0); mesh.add(tooth);
+          const tooth2 = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.14, 0.1), gold);
+          tooth2.position.set(0.13, -0.8, 0); mesh.add(tooth2);
+          const glow = new THREE.PointLight(0xffd166, 0.8, 7, 1.4); g.add(glow);
+        } else if (kind === 'gem') {
+          mesh = new THREE.Mesh(new THREE.OctahedronGeometry(0.42, 0),
+            new THREE.MeshPhongMaterial({ color: 0x7fe0c3, emissive: 0x1d7a5e, shininess: 140 }));
+        } else {
+          mesh = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.42, 0.1, 18), gold);
+          mesh.rotation.x = Math.PI / 2;
+        }
+        g.add(mesh);
+        const pk = { kind, x, y, z, label, group: g, mesh, taken: false, baseY: y };
+        pickups.push(pk); return pk;
+      }
+      for (const sx of [-4.7, 4.7]) {
+        B(2.1, 0.2, 7.6, 0x6d4a2a, sx, 1.12, 0.8);
+        for (const lz of [-2.6, 0.8, 4.0]) B(1.8, 1.05, 0.34, 0x4a3421, sx, 0.55, lz);
+        for (const bx of [sx - 1.65, sx + 1.65]) {
+          B(0.62, 0.16, 7.2, 0x7a5230, bx, 0.68, 0.8);
+          for (const lz of [-2.2, 3.8]) B(0.5, 0.62, 0.3, 0x4a3421, bx, 0.32, lz);
+          solid(bx, 0.8, 0.42, 3.7);
+        }
+        solid(sx, 0.8, 1.18, 3.9);
+        for (let i = 0; i < 4; i++) {
+          const gz = -2.2 + i * 1.95;
+          C(0.17, 0.09, 0.4, 0xffd166, sx + (i % 2 ? 0.55 : -0.55), 1.43, gz, 9);
+          C(0.34, 0.24, 0.14, 0xf3e5c8, sx + (i % 2 ? -0.5 : 0.5), 1.3, gz + 0.55, 10);
+        }
+        const roast = new THREE.Mesh(new THREE.SphereGeometry(0.62, 12, 9), mat(0xa85a32));
+        roast.scale.set(0.9, 0.72, 1.5); roast.position.set(sx, 1.55, 0.8); scene.add(roast);
+        for (const cz of [-1.4, 3.0]) {
+          C(0.12, 0.17, 0.7, 0xffd98a, sx, 1.58, cz, 8);
+          const cf = new THREE.Mesh(new THREE.ConeGeometry(0.15, 0.45, 7),
+            new THREE.MeshBasicMaterial({ color: 0xffc978 }));
+          cf.position.set(sx, 2.12, cz); scene.add(cf); torchFlames.push(cf);
+        }
+      }
+      // Chandeliers: iron rings, candles, chains, warm light.
+      const lanterns = [];
+      for (const cz of [-3.4, 1.2, 5.4]) {
+        const g = new THREE.Group(); g.position.set(0, Hh - 0.35, cz); scene.add(g);
+        const chain = cyl(0.045, 0.045, 1.7, 0x3d3d44, 0, -0.85, 0, 6); chain.castShadow = false; g.add(chain);
+        const ring = new THREE.Mesh(new THREE.TorusGeometry(1.55, 0.11, 8, 28), mat(0x3d3d44));
+        ring.rotation.x = Math.PI / 2; ring.position.y = -1.75; g.add(ring);
+        for (let i = 0; i < 8; i++) {
+          const a = i / 8 * Math.PI * 2, cx = Math.cos(a) * 1.55, czz = Math.sin(a) * 1.55;
+          const candle = cyl(0.09, 0.11, 0.55, 0xf3e5c8, cx, -1.45, czz, 7); candle.castShadow = false; g.add(candle);
+          const cf = new THREE.Mesh(new THREE.ConeGeometry(0.14, 0.42, 7),
+            new THREE.MeshBasicMaterial({ color: 0xffc978 }));
+          cf.position.set(cx, -0.98, czz); g.add(cf); torchFlames.push(cf);
+        }
+        const cl = new THREE.PointLight(0xffc978, 0.95, 19, 1.25);
+        cl.position.y = -1.5; g.add(cl);
+        lanterns.push(g);
+      }
+      // Staircase up the right wall to the balcony treasure vault.
+      const stairTopY = 2.7;
+      for (let i = 0; i < 12; i++) {
+        const t = i / 11, sz = 4.9 - t * 9.6, sy = 0.22 + t * (stairTopY - 0.22);
+        B(2.7, 0.34, 1.05, i % 2 ? 0x9a8f7c : 0x8d8272, 11.15, sy - 0.17, sz);
+        B(2.7, 0.08, 1.05, 0x8a2f2b, 11.15, sy + 0.03, sz);
+      }
+      // Balcony platform (back-right) with railing and support pillars.
+      B(6.4, 0.42, 3.9, 0x8d8272, 9.75, stairTopY - 0.21, -6.55);
+      B(6.4, 0.09, 3.9, 0x6d4a2a, 9.75, stairTopY + 0.04, -6.55);
+      for (const [px, pz] of [[7.0, -4.95], [7.0, -8.05], [12.35, -4.95]])
+        C(0.42, 0.55, stairTopY, 0xa79c8c, px, stairTopY / 2, pz, 12);
+      // Railings: stair west side + balcony front/side (gap where stairs land).
+      for (let i = 0; i < 9; i++) {
+        const t = i / 8, rz = 4.2 - t * 8.6, ry2 = 0.55 + t * (stairTopY - 0.3);
+        B(0.14, 1.05, 0.14, 0x4a3421, 9.72, ry2 + 0.45, rz);
+      }
+      const rail = B(0.16, 0.16, 9.4, 0x6d4a2a, 9.72, 2.15, -0.1); rail.rotation.x = 0.245;
+      solid(9.72, -0.35, 0.2, 4.35);                       // stair side wall
+      for (let i = 0; i < 4; i++) B(0.14, 1.0, 0.14, 0x4a3421, 6.85 + i * 0.95, stairTopY + 0.5, -4.72);
+      B(3.1, 0.16, 0.16, 0x6d4a2a, 8.25, stairTopY + 1.02, -4.72);
+      solid(8.25, -4.72, 1.6, 0.2);                        // balcony front rail
+      for (let i = 0; i < 4; i++) B(0.14, 1.0, 0.14, 0x4a3421, 6.68, stairTopY + 0.5, -5.2 - i * 0.95);
+      B(0.16, 0.16, 3.6, 0x6d4a2a, 6.68, stairTopY + 1.02, -6.55);
+      solid(6.68, -6.55, 0.2, 1.85);                       // balcony side rail
+      // Vault dressing: gold piles, gem bowls, armour stands, chest.
+      for (const [gx, gz, s] of [[8.0, -7.7, 1.15], [11.9, -5.5, 0.85], [7.6, -5.6, 0.7]]) {
+        const pile = new THREE.Mesh(new THREE.ConeGeometry(s, s * 0.62, 14), gold);
+        pile.position.set(gx, stairTopY + s * 0.3, gz); scene.add(pile);
+        solid(gx, gz, s * 0.85, s * 0.85);
+      }
+      for (const [ax, az] of [[12.15, -7.9], [7.15, -7.95]]) {
+        C(0.1, 0.14, 2.5, 0x4a3421, ax, stairTopY + 1.25, az, 7);
+        B(0.95, 1.25, 0.55, 0xb8bcc4, ax, stairTopY + 1.75, az);
+        const helm = new THREE.Mesh(new THREE.SphereGeometry(0.42, 12, 9), mat(0xc9ced8));
+        helm.position.set(ax, stairTopY + 2.75, az); scene.add(helm);
+        B(0.14, 0.7, 0.5, 0xc94f4f, ax, stairTopY + 3.25, az);
+        solid(ax, az, 0.55, 0.55);
+      }
+      const chestG = new THREE.Group(); chestG.position.set(10.1, stairTopY + 0.08, -7.55); scene.add(chestG);
+      const chestBase = box(2.1, 1.05, 1.35, 0x6d4a2a, 0, 0.55, 0); chestBase.castShadow = false; chestG.add(chestBase);
+      for (const bx of [-0.85, 0, 0.85]) {
+        const band = box(0.24, 1.12, 1.42, 0x3d3d44, bx, 0.56, 0); band.castShadow = false; chestG.add(band);
+      }
+      const lidPivot = new THREE.Group(); lidPivot.position.set(0, 1.08, -0.67); chestG.add(lidPivot);
+      const lid = box(2.15, 0.55, 1.4, 0x7a5230, 0, 0.27, 0.67); lid.castShadow = false; lidPivot.add(lid);
+      const lidBand = box(0.26, 0.6, 1.46, 0xffd166, 0, 0.27, 0.67); lidBand.castShadow = false; lidPivot.add(lidBand);
+      const lock = box(0.42, 0.52, 0.16, 0xffd166, 0, 0.92, 0.72); lock.castShadow = false; chestG.add(lock);
+      const chestGlow = new THREE.PointLight(0xffd166, 0, 9, 1.3);
+      chestGlow.position.set(0, 1.7, 0.4); chestG.add(chestGlow);
+      solid(10.1, -7.55, 1.18, 0.8);
+      const chest = { x: 10.1, z: -7.55, y: stairTopY, group: chestG, lidPivot, glow: chestGlow, opened: false, label: '鸦堡宝库宝箱' };
+      // Pickups: brass key on the mantel, gems and coins to explore for.
+      addPickup('key', fx + 0.35, 4.35, -1.2, '黄铜钥匙');
+      addPickup('gem', -4.7, 1.95, 0.8, '湖光宝石');
+      addPickup('gem', 4.7, 1.95, 0.8, '湖光宝石');
+      addPickup('coin', 2.6, 1.55, -6.3, '金币');
+      addPickup('coin', -2.6, 1.55, -6.3, '金币');
+      addPickup('gem', 11.9, stairTopY + 1.25, -5.5, '湖光宝石');
+      // Bookshelves + scroll desk in the left-front corner (library nook).
+      B(4.6, 3.6, 0.6, 0x4a3421, -9.8, 1.8, 7.95);
+      for (let r = 0; r < 3; r++) for (let i = 0; i < 11; i++)
+        B(0.3, 0.85, 0.42, [0xc94f4f, 0x4f7fc9, 0x53a05a, 0xe8a33d, 0x7a4a8a][(i + r) % 5],
+          -11.7 + i * 0.39, 0.95 + r * 1.1, 7.62);
+      solid(-9.8, 7.95, 2.4, 0.5);
+      B(2.6, 0.16, 1.4, 0x6d4a2a, -9.6, 1.08, 5.9);
+      B(2.2, 0.06, 1.1, 0xf3e5c8, -9.6, 1.2, 5.9);
+      solid(-9.6, 5.9, 1.4, 0.8);
+      // Steward 罗文 by the throne.
+      const npc = Player.makePerson({ tunic: 0x33455e, cloak: 0x8a2f2b, hair: 0x2e2018 });
+      npc.group.scale.setScalar(0.94);
+      npc.group.position.set(4.15, 0.9, -6.35);
+      npc.group.rotation.y = -0.5;
+      scene.add(npc.group);
+      solid(4.15, -6.35, 0.5, 0.5);
+      const coinDummy = new THREE.Mesh(new THREE.CylinderGeometry(0.01, 0.01, 0.01, 4), gold);
+      coinDummy.visible = false; coinDummy.position.set(0, -5, 0); scene.add(coinDummy);
+      const catDummy = new THREE.Group(); scene.add(catDummy);
+      function floorHeight(x, z) {
+        if (x > 6.55 && z < -4.55) return stairTopY;                    // balcony
+        if (x > 9.55 && z <= 5.35 && z >= -4.9)                        // staircase ramp
+          return Math.max(0, Math.min(stairTopY, (5.35 - z) / 10.25 * stairTopY));
+        if (Math.abs(x) < 4.3 && z < -4.85) return z < -6.9 ? 0.9 : z < -5.9 ? 0.6 : 0.3;  // dais steps
+        return 0;
+      }
+      room = { scene, kind: 'hall', W, D, H: Hh, collidersLocal, npc, coin: coinDummy,
+        fire, fire2, fireLight, lanterns, rugMat: mat(0x8a2f2b), blanketMat: mat(0x33455e),
+        cat: catDummy, line: '管家罗文：“鸦堡大厅——王座、壁炉、宴席都在。楼梯上是宝库，黄铜钥匙在壁炉台上，别告诉别人。”',
+        doorPanel, pickups, chest, floorHeight, torchFlames };
+      interiorCache.hall = room;
+    }
+    room.npc.group.visible = entry.npc !== false;
+    room.coin.visible = false;
+    room.entry = entry;
+    return room;
+  }
   function buildInterior(entry) {
+    if (entry.kind === 'hall') return buildCastleInterior(entry);
     const kind = entry.kind, st = INTERIOR_STYLE[kind] || INTERIOR_STYLE.cottage;
     let room = interiorCache[kind];
     if (!room) {
@@ -431,7 +750,18 @@ const Extras = (() => {
     room.fireLight.intensity = 1.25 * flick;
     room.lanterns.forEach((g, i) => { g.rotation.z = Math.sin(t * 1.6 + i * 2.1) * 0.07; g.rotation.x = Math.cos(t * 1.3 + i) * 0.05; });
     if (room.coin.visible) room.coin.rotation.y += 0.045;
-    room.cat.scale.y = 1 + Math.sin(t * 2.1) * 0.045;                    // breathing
+    if (room.cat) room.cat.scale.y = 1 + Math.sin(t * 2.1) * 0.045;      // breathing
+    if (room.torchFlames) room.torchFlames.forEach((f, i) => {
+      const s2 = 1 + Math.sin(t * 12 + i * 1.7) * 0.16;
+      f.scale.set(s2, 1 + Math.cos(t * 10 + i) * 0.2, s2);
+    });
+    if (room.pickups) for (const pk of room.pickups) {
+      if (pk.taken) continue;
+      pk.group.position.y = pk.baseY + Math.sin(t * 2.4 + pk.x) * 0.13;
+      pk.group.rotation.y += 0.03;
+    }
+    if (room.chest && room.chest.opened && room.chest.lidPivot.rotation.x > -1.85)
+      room.chest.lidPivot.rotation.x -= 0.045;
     if (room.npc.group.visible) {
       const p = room.npc.group.position;
       room.npc.group.rotation.y = Math.atan2(hx - p.x, hz - p.z);
@@ -443,7 +773,7 @@ const Extras = (() => {
   // ---- extra world dressing ----------------------------------------------
   function buildExtras(scene) {
     const P = Vale.PLACES;
-    // Waterfall spilling from the north-east hills into Mirror Lake + river.
+    // Waterfall spilling from the north-east hills into 明镜湖 + river.
     const wf = new THREE.Group();
     const rock = new THREE.Mesh(new THREE.DodecahedronGeometry(9, 0), mat(0x7d7466));
     rock.position.set(86, H(86, -34) + 6, -34); rock.scale.set(1.2, 1.5, 1); rock.castShadow = true;

@@ -1,6 +1,6 @@
 // Emberfall Vale — buildings, landmarks, vegetation and shard beacons.
 // Everything is built from primitives with flat colours: village houses with
-// pitched roofs, a striped lighthouse, a turning windmill, Ravenkeep Castle,
+// pitched roofs, a striped lighthouse, a turning windmill, 鸦堡,
 // a harbour with boats, a stone shrine, and hundreds of trees and rocks.
 'use strict';
 const Props = (() => {
@@ -241,7 +241,7 @@ const Props = (() => {
       Extras.circle(p.x + Math.cos(a) * 3.25, p.z + Math.sin(a) * 3.25, 0.85);
     }
     Extras.registerInterior({ x: p.x - 3.35, z: p.z, outX: -1, outZ: 0, kind: 'keeper',
-      name: "Keeper's Room — Ember Lighthouse", coin: false, rug: 0x51627e, blanket: 0xc94f4f, npc: true });
+      name: "守塔人房间 · 余烬灯塔", coin: false, rug: 0x51627e, blanket: 0xc94f4f, npc: true });
     // Rotating beacon beam, lit once the shards are delivered.
     const beam = new THREE.Mesh(new THREE.ConeGeometry(7, 90, 20, 1, true),
       new THREE.MeshBasicMaterial({ color: 0xffe9a8, transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide }));
@@ -277,7 +277,7 @@ const Props = (() => {
       Extras.circle(p.x + Math.cos(a) * 4.35, p.z + Math.sin(a) * 4.35, 0.95);
     }
     Extras.registerInterior({ x: p.x + Math.sin(0.85) * 4.4, z: p.z + Math.cos(0.85) * 4.4,
-      outX: Math.sin(0.85), outZ: Math.cos(0.85), kind: 'mill', name: 'Old Windmill',
+      outX: Math.sin(0.85), outZ: Math.cos(0.85), kind: 'mill', name: '老风车',
       coin: false, rug: 0x53a05a, blanket: 0xe8a33d, npc: true });
     return { sails };
   }
@@ -352,7 +352,7 @@ const Props = (() => {
     }
     { const [hx, hz] = lw2(0, 3.25);
       Extras.registerInterior({ x: hx, z: hz, outX: Math.sin(0.12), outZ: Math.cos(0.12),
-        kind: 'hall', name: 'Ravenkeep Great Hall', coin: false, rug: 0x8a3b2e, blanket: 0x51627e, npc: true }); }
+        kind: 'hall', name: '鸦堡大厅', coin: false, rug: 0x8a3b2e, blanket: 0x51627e, npc: true }); }
     return { flag };
   }
 
@@ -412,7 +412,7 @@ const Props = (() => {
         const [wx2, wz2] = Extras.lw(bx2, bz2, -0.3, lx, lz); Extras.obox(wx2, wz2, hw, hd, -0.3);
       } }
     Extras.registerInterior({ x: f.x + 14 + Math.sin(-0.3) * 4.15, z: f.z + 4 + Math.cos(-0.3) * 4.15,
-      outX: Math.sin(-0.3), outZ: Math.cos(-0.3), kind: 'barn', name: 'Wheat Farm Barn',
+      outX: Math.sin(-0.3), outZ: Math.cos(-0.3), kind: 'barn', name: '麦田谷仓',
       coin: false, rug: 0xe3c565, blanket: 0xb5502f, npc: true });
     // Wheat rows and fences.
     const wheat = new THREE.InstancedMesh(new THREE.ConeGeometry(0.32, 1.5, 5), mat(0xe3c565), 420);

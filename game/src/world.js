@@ -11,22 +11,22 @@ const Vale = (() => {
 
   // Landmarks (shared by props, quests, minimap and roads).
   const PLACES = {
-    village:   { x: -62, z: 64,  name: 'Ember Village' },
-    well:      { x: -58, z: 58,  name: 'Village Well' },
-    windmill:  { x: -152, z: -18, name: 'Old Windmill' },
-    castle:    { x: -38, z: -152, name: 'Ravenkeep Castle' },
-    lighthouse:{ x: 176, z: -46, name: 'Ember Lighthouse' },
-    harbour:   { x: 96, z: 128, name: 'Lantern Harbour' },
-    lake:      { x: 42, z: 26,  name: 'Mirror Lake' },
-    shrine:    { x: 18, z: -96, name: 'Stone Shrine' },
-    farm:      { x: -118, z: 108, name: 'Wheat Farm' },
+    village:   { x: -62, z: 64,  name: '余烬村' },
+    well:      { x: -58, z: 58,  name: '村口水井' },
+    windmill:  { x: -152, z: -18, name: '老风车' },
+    castle:    { x: -38, z: -152, name: '鸦堡' },
+    lighthouse:{ x: 176, z: -46, name: '余烬灯塔' },
+    harbour:   { x: 96, z: 128, name: '提灯港' },
+    lake:      { x: 42, z: 26,  name: '明镜湖' },
+    shrine:    { x: 18, z: -96, name: '石阵神殿' },
+    farm:      { x: -118, z: 108, name: '麦田农场' },
   };
   const SHARDS = [
-    { x: -152, z: -30, place: 'the Old Windmill' },
-    { x: -38, z: -138, place: 'Ravenkeep Castle gate' },
-    { x: 18, z: -96, place: 'the Stone Shrine' },
-    { x: 96, z: 116, place: 'Lantern Harbour pier' },
-    { x: 58, z: 6, place: 'the Mirror Lake islet' },
+    { x: -152, z: -30, place: '老风车旁' },
+    { x: -38, z: -138, place: '鸦堡大门' },
+    { x: 18, z: -96, place: '石阵神殿' },
+    { x: 96, z: 116, place: '提灯港码头' },
+    { x: 58, z: 6, place: '明镜湖小岛' },
   ];
   // Amber roads: village is the hub; routes cross the whole island.
   const ROADS = [
@@ -107,13 +107,13 @@ const Vale = (() => {
   // gathered restores colour to its region: terrain warms, saturation
   // returns and the land visibly blooms. Lighting the beacon restores all.
   const REGIONS = [
-    { x: -62, z: 64, r: 78, name: 'Ember Village' },
-    { x: -152, z: -24, r: 82, name: 'Old Windmill' },
-    { x: -38, z: -146, r: 86, name: 'Ravenkeep Castle' },
-    { x: 18, z: -96, r: 78, name: 'Stone Shrine' },
-    { x: 96, z: 122, r: 82, name: 'Lantern Harbour' },
-    { x: 52, z: 18, r: 82, name: 'Mirror Lake' },
-    { x: 176, z: -46, r: 84, name: 'Ember Lighthouse' },
+    { x: -62, z: 64, r: 78, name: '余烬村' },
+    { x: -152, z: -24, r: 82, name: '老风车' },
+    { x: -38, z: -146, r: 86, name: '鸦堡' },
+    { x: 18, z: -96, r: 78, name: '石阵神殿' },
+    { x: 96, z: 122, r: 82, name: '提灯港' },
+    { x: 52, z: 18, r: 82, name: '明镜湖' },
+    { x: 176, z: -46, r: 84, name: '余烬灯塔' },
   ];
   const restored = REGIONS.map((_, i) => (i === 0 ? 1 : 0));
   const restoredTarget = restored.slice();
@@ -247,7 +247,7 @@ const Vale = (() => {
       map: new THREE.CanvasTexture(sunCv), transparent: true, depthWrite: false, fog: false }));
     sunSprite.position.set(-560, 300, 330); sunSprite.scale.set(340, 340, 1);
     scene.add(sunSprite);
-    return { sea, clouds };
+    return { sea, clouds, skyMat, sunSprite, cloudMat };
   }
 
   function buildRoads(scene) {

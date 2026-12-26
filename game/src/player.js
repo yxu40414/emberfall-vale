@@ -169,13 +169,13 @@ const Player = (() => {
 
   function makeVillagers(scene) {
     const defs = [
-      { name: 'Elder Mara', x: -55, z: 55, tunic: 0x7a4a8a, cloak: 0x5a3570, hair: 0xd8d3c8, elder: true },
-      { name: 'Bram the baker', x: -52, z: 68, tunic: 0xc9a86a, cloak: 0x8a6238 },
-      { name: 'Fisher Wren', x: 92, z: 118, tunic: 0x4f7fc9, cloak: 0x35598f, hat: 0xe3c565 },
-      { name: 'Smith Odal', x: -70, z: 66, tunic: 0x6b6b72, cloak: 0x4a3220 },
-      { name: 'Herbalist Ilya', x: 14, z: -88, tunic: 0x53a05a, cloak: 0x35703c, hat: 0x53a05a },
-      { name: 'Farmer Tobin', x: -110, z: 100, tunic: 0xb5502f, cloak: 0x7a3a22, hat: 0xe3c565 },
-      { name: 'Keeper Sella', x: 168, z: -36, tunic: 0xc94f4f, cloak: 0x8a3b2e },
+      { name: '玛拉长老', x: -55, z: 55, tunic: 0x7a4a8a, cloak: 0x5a3570, hair: 0xd8d3c8, elder: true },
+      { name: '面包师布拉姆', x: -52, z: 68, tunic: 0xc9a86a, cloak: 0x8a6238 },
+      { name: '渔夫雷恩', x: 92, z: 118, tunic: 0x4f7fc9, cloak: 0x35598f, hat: 0xe3c565 },
+      { name: '铁匠奥达尔', x: -70, z: 66, tunic: 0x6b6b72, cloak: 0x4a3220 },
+      { name: '草药师伊利亚', x: 14, z: -88, tunic: 0x53a05a, cloak: 0x35703c, hat: 0x53a05a },
+      { name: '农夫托宾', x: -110, z: 100, tunic: 0xb5502f, cloak: 0x7a3a22, hat: 0xe3c565 },
+      { name: '守塔人塞拉', x: 168, z: -36, tunic: 0xc94f4f, cloak: 0x8a3b2e },
     ];
     return defs.map((d) => {
       const p = makePerson(d);

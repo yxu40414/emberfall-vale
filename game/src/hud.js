@@ -4,9 +4,38 @@
 'use strict';
 const Hud = (() => {
   const $ = (id) => document.getElementById(id);
-  let toastTimer = 0;
+  let toastTimer = 0, regionTimer = 0, achieveTimer = 0;
+  const hiddenPanels = new Set();
+  function syncShowHud() { $('showHud').style.display = hiddenPanels.size ? 'block' : 'none'; }
+  function hidePanel(id) {
+    const el = $(id); if (!el) return;
+    el.style.display = 'none';
+    if (id === 'toast') clearTimeout(toastTimer);
+    if (id === 'region') clearTimeout(regionTimer);
+    if (id === 'achieve') clearTimeout(achieveTimer);
+    if (['quest','contracts','controls','vitals','clock','companion'].includes(id)) hiddenPanels.add(id);
+    syncShowHud();
+  }
+  function showPanel(id, display = 'block') {
+    const el = $(id); if (!el) return;
+    if (hiddenPanels.has(id)) return;      // user closed it: stay out of the way
+    el.style.display = display;
+  }
+  // Every tip window can be dismissed: its × button, or clicking the
+  // toast / banner itself. Closed panels stay closed until 显示提示.
+  document.querySelectorAll('[data-close]').forEach((btn) => {
+    btn.addEventListener('click', (e) => { e.stopPropagation(); hidePanel(btn.dataset.close); });
+    btn.addEventListener('touchstart', (e) => { e.stopPropagation(); }, { passive: true });
+  });
+  for (const id of ['toast', 'region', 'achieve'])
+    $(id).addEventListener('click', () => hidePanel(id));
+  $('bigmap').addEventListener('click', (e) => { if (e.target.id === 'bigmap') hidePanel('bigmap'); });
+  $('showHud').addEventListener('click', () => {
+    for (const id of hiddenPanels) $(id).style.display = id === 'inventory' ? 'flex' : 'block';
+    hiddenPanels.clear(); syncShowHud();
+  });
   function toast(text, ms = 3400) {
-    const el = $('toast'); el.textContent = text; el.style.display = 'block';
+    const el = $('toast'); $('toastText').textContent = text; el.style.display = 'block';
     clearTimeout(toastTimer);
     toastTimer = setTimeout(() => { el.style.display = 'none'; }, ms);
   }
@@ -16,32 +45,33 @@ const Hud = (() => {
     $('questObj').textContent = objective;
   }
   function setShards(n) { $('shardCount').textContent = n + ' / 5'; }
-  let regionTimer = 0, achieveTimer = 0;
   function setInventory(state, regions) {
     $('invShards').textContent = state.shards + '/5';
     $('invCoins').textContent = state.coins + '/17';
     $('invFish').textContent = state.fish;
     $('invRegions').textContent = regions + '/7';
+    if ($('invKeys')) $('invKeys').textContent = state.keys || 0;
+    if ($('invChests')) $('invChests').textContent = (state.chestsOpened || 0) + '/4';
     const pct = Math.round(regions / 7 * 100);
     $('progressPct').textContent = pct + '%';
     $('progressFill').style.width = pct + '%';
   }
   function regionBanner(name, sub, ms = 4200) {
     $('regionName').textContent = name.toUpperCase();
-    $('regionSub').textContent = sub || 'the ember colour returns';
-    $('region').style.display = 'block';
+    $('regionSub').textContent = sub || '余烬的色彩正在归来';
+    showPanel('region');
     clearTimeout(regionTimer);
     regionTimer = setTimeout(() => { $('region').style.display = 'none'; }, ms);
   }
   function achieveToast(label, sub, ms = 5200) {
     $('achieveTitle').textContent = label;
-    $('achieveSub').textContent = sub || 'achievement unlocked';
-    $('achieve').style.display = 'block';
+    $('achieveSub').textContent = sub || '成就已解锁';
+    showPanel('achieve');
     clearTimeout(achieveTimer);
     achieveTimer = setTimeout(() => { $('achieve').style.display = 'none'; }, ms);
   }
   function setCompass(heading) {
-    const dirs = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'];
+    const dirs = ['北', '东北', '东', '东南', '南', '西南', '西', '西北'];
     const i = Math.round(((heading % (Math.PI * 2)) + Math.PI * 2) / (Math.PI / 4)) % 8;
     $('compass').textContent = '✦ ' + dirs[i] + ' ✦';
   }
@@ -69,9 +99,9 @@ const Hud = (() => {
       ctx.fillStyle = '#5d3d22';
       ctx.beginPath(); ctx.arc(px(p.x), pz(p.z), big ? 4.5 : 3, 0, 6.29); ctx.fill();
       if (big || key === 'village' || key === 'lighthouse' || key === 'castle') {
-        ctx.font = (big ? 'bold 15px' : 'bold 10px') + ' Georgia';
+        ctx.font = (big ? 'bold 15px' : 'bold 10px') + ' sans-serif';
         ctx.fillStyle = 'rgba(255,248,225,.85)';
-        const label = p.name.replace('Ember ', '').replace('Old ', '');
+        const label = p.name;
         ctx.fillText(label, px(p.x) + 1, pz(p.z) - (big ? 9 : 6) + 1);
         ctx.fillStyle = '#3d2817';
         ctx.fillText(label, px(p.x), pz(p.z) - (big ? 9 : 6));
@@ -132,5 +162,16 @@ const Hud = (() => {
   }
   function toggleMute() { muted = !muted; return muted; }
 
-  return { toast, setQuest, setShards, setCompass, drawMap, startAudio, chime, toggleMute, setInventory, regionBanner, achieveToast };
+  function setVitals(hp, maxHp) {
+    $('hearts').textContent = '❤️'.repeat(Math.max(0, hp)) + '🖤'.repeat(Math.max(0, maxHp - hp));
+  }
+  function setClock(text) { $('clockText').textContent = text; }
+  function setCompanion(name, stateText, hint) {
+    if (!name) { $('companion').style.display = 'none'; return; }
+    $('compName').textContent = '🧑‍🤝‍🧑 ' + name;
+    $('compState').textContent = stateText || '';
+    $('compHint').textContent = hint || '';
+    showPanel('companion');
+  }
+  return { toast, setQuest, setShards, setCompass, drawMap, startAudio, chime, toggleMute, setInventory, regionBanner, achieveToast, hidePanel, setVitals, setClock, setCompanion };
 })();
