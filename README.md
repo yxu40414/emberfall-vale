@@ -1,5 +1,9 @@
 # EMBERFALL VALE — ride, sail & glide: 17 enterable buildings, 8 landmarks, 6 contracts, 17 coins
 
+[![make.fun · best-open-world-game-20261224-0000](https://make.fun/badge/best-open-world-game-20261224-0000.svg)](https://make.fun/bounty/best-open-world-game-20261224-0000?utm_source=github&utm_medium=readme&utm_campaign=best-open-world-game-20261224-0000)
+[![rank](https://make.fun/badge/best-open-world-game-20261224-0000/yxu40414/emberfall-vale/rank.svg)](https://make.fun/bounty/best-open-world-game-20261224-0000/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=best-open-world-game-20261224-0000)
+[![reward](https://make.fun/badge/best-open-world-game-20261224-0000/yxu40414/emberfall-vale/reward.svg)](https://make.fun/bounty/best-open-world-game-20261224-0000?utm_source=github&utm_medium=readme&utm_campaign=best-open-world-game-20261224-0000)
+
 An original open world adventure in the browser: a 3D island with a village,
 windmill, castle, harbour, lake and lighthouse, joined by amber roads.
 Gather five ember shards and light the beacon — crossing the vale on foot,
