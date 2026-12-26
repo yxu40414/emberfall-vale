@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EMBERFALL VALE — ride, sail &amp; glide: 17 enterable buildings, 8 landmarks, 6 contracts, 17 coins</title>
+<style>
+  html,body{margin:0;height:100%;overflow:hidden;background:#87b5d9;font-family:Georgia,'Times New Roman',serif}
+  #app{position:fixed;inset:0}
+  canvas{display:block}
+  .panel{position:absolute;color:#f5e9cf;border:1px solid rgba(255,217,138,.55);border-radius:12px;
+    padding:11px 15px;backdrop-filter:blur(5px);
+    background:linear-gradient(160deg,rgba(46,34,20,.82),rgba(22,18,12,.78));
+    box-shadow:0 6px 22px rgba(20,12,4,.45),inset 0 0 0 1px rgba(255,240,205,.14),inset 0 1px 0 rgba(255,240,205,.22)}
+  #vignette{position:absolute;inset:0;pointer-events:none;z-index:2;
+    background:radial-gradient(ellipse at 50% 42%,transparent 58%,rgba(43,26,8,.28) 100%)}
+  #quest h2::before{content:'✦ ';color:#ffb84d}
+  #quest{top:16px;left:16px;max-width:320px}
+  #quest h2{margin:0 0 4px;font-size:19px;letter-spacing:.5px;color:#ffd98a}
+  #quest p{margin:2px 0;font-size:14.5px;line-height:1.45}
+  #quest .obj{color:#ffe9b0;font-weight:bold}
+  #shards{top:16px;left:50%;transform:translateX(-50%);font-size:17px;padding:7px 20px;border-radius:999px;
+    color:#ffe9b0;text-shadow:0 0 12px rgba(255,170,60,.8)}
+  #compass{top:104px;left:50%;transform:translateX(-50%);padding:3px 10px;font-size:13px;letter-spacing:2px}
+  #minimapWrap{top:16px;right:16px;padding:8px;text-align:center}
+  #minimapWrap .cap{font-size:12px;letter-spacing:2px;margin-top:4px;color:#e8d9ae}
+  #controls{bottom:14px;left:16px;font-size:12px;max-width:430px;line-height:1.55}
+  #controls b{color:#ffd98a}
+  #toast{bottom:110px;left:50%;transform:translateX(-50%);font-size:18px;display:none;text-align:center}
+  #title{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    background:linear-gradient(rgba(20,16,30,.25),rgba(20,16,30,.55));color:#fff7e0;text-align:center;z-index:5}
+  #title h1{font-size:72px;margin:0;letter-spacing:3px;
+    background:linear-gradient(180deg,#fff6da,#ffd98a 55%,#e89b3d);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+    filter:drop-shadow(0 4px 18px rgba(60,30,4,.75))}
+  #title .rule{width:340px;max-width:70vw;height:2px;margin:14px 0 4px;
+    background:linear-gradient(90deg,transparent,#ffd98a,transparent)}
+  #title p{font-size:18px;max-width:560px;line-height:1.55;text-shadow:0 2px 8px #000}
+  #play{font-family:inherit;font-size:21px;padding:12px 44px;border-radius:999px;border:2px solid #ffd98a;
+    background:rgba(120,70,20,.85);color:#fff7e0;cursor:pointer}
+  #play:hover{background:rgba(160,95,25,.95)}
+  #bigmap{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:rgba(15,12,8,.55);z-index:4}
+  #bigmap .panel{position:static;text-align:center}
+  #bigmap h2{margin:2px 0 8px;color:#ffd98a;letter-spacing:2px}
+
+  #progress{top:52px;left:50%;transform:translateX(-50%);width:270px;padding:5px 10px 8px;text-align:center}
+  #progress .lab{font-size:11px;letter-spacing:2px;color:#e8d9ae}
+  #progressBar{height:8px;border-radius:99px;background:rgba(255,240,205,.18);overflow:hidden;margin-top:4px}
+  #progressFill{height:100%;width:14%;border-radius:99px;background:linear-gradient(90deg,#ff9a3d,#ffd166);box-shadow:0 0 12px rgba(255,170,60,.9);transition:width .8s}
+  #inventory{bottom:14px;left:62%;transform:translateX(-50%);display:flex;gap:8px;padding:8px 10px}
+  .slot{width:62px;text-align:center;border:1px solid rgba(255,217,138,.4);border-radius:10px;padding:5px 0 4px;background:rgba(255,240,205,.07)}
+  .slot .ic{font-size:20px;line-height:1.1}
+  .slot .n{font-size:14px;color:#ffe9b0;font-weight:bold}
+  .slot .t{font-size:10px;letter-spacing:1px;color:#cbbd93}
+  #region{top:118px;left:50%;transform:translateX(-50%);text-align:center;padding:8px 34px;display:none}
+  #region h3{margin:0;font-size:27px;letter-spacing:4px;color:#ffd98a;text-shadow:0 2px 10px #000}
+  #region p{margin:2px 0 0;font-size:13px;letter-spacing:2px;color:#f5e9cf}
+  #achieve{top:190px;right:16px;display:none;text-align:center;padding:10px 18px}
+  #achieve .big{font-size:30px}
+  #achieve h4{margin:2px 0;font-size:15px;color:#ffd98a;letter-spacing:1px}
+  #achieve p{margin:0;font-size:12px;color:#e8d9ae}
+  #title .stats{display:flex;gap:10px;margin:16px 0 6px;flex-wrap:wrap;justify-content:center}
+  #title .stat{border:1px solid rgba(255,217,138,.55);border-radius:12px;padding:8px 16px;background:rgba(30,22,12,.55)}
+  #title .stat b{display:block;font-size:24px;color:#ffd98a}
+  #title .stat span{font-size:11px;letter-spacing:2px;color:#f5e9cf}
+  #touch{display:none}
+  #fade{position:absolute;inset:0;background:#14100c;opacity:0;pointer-events:none;z-index:6;transition:opacity .24s ease}
+  #quest{cursor:pointer}
+  #contracts{top:158px;left:16px;width:252px;padding:9px 13px}
+  #contracts h3{margin:0 0 5px;font-size:15px;letter-spacing:1px;color:#ffd98a}
+  #contractList{margin:0;padding:0;list-style:none;font-size:13px;line-height:1.5}
+  #contractList li span{float:right;color:#e8d9ae}
+  #contractList li.done{color:#b7f07a}
+  /* Portrait phones: stack the HUD in two slim columns so nothing overlaps
+     the stick or the E/MAP buttons; quest text collapses until tapped. */
+  @media (max-aspect-ratio:3/4){
+    #controls{display:none}
+    #quest{top:10px;left:10px;max-width:54vw;padding:8px 11px}
+    #quest h2{font-size:15px}
+    #quest p{font-size:12px;line-height:1.35}
+    #questText{display:none}
+    #quest.open #questText{display:block}
+    #progress{top:134px;left:10px;transform:none;width:52vw;padding:4px 8px 7px}
+    #progress .lab{font-size:10px;letter-spacing:1px}
+    #compass{top:184px;left:10px;transform:none;font-size:12px}
+    #shards{top:10px;right:10px;left:auto;transform:none;font-size:13px;padding:6px 12px;white-space:nowrap}
+    #minimapWrap{top:46px;right:10px;padding:5px}
+    #minimap{width:96px;height:96px}
+    #minimapWrap .cap{display:none}
+    #region{top:228px;width:86vw;padding:6px 10px}
+    #region h3{font-size:20px;letter-spacing:2px}
+    #region p{font-size:11px}
+    #achieve{top:304px;right:10px;padding:7px 12px}
+    #achieve .big{font-size:22px}
+    #toast{bottom:252px;width:86vw;font-size:15px;padding:9px 12px}
+    #inventory{bottom:176px;left:42%;gap:5px;padding:6px 7px}
+    .slot{width:44px;padding:4px 0 3px}
+    .slot .ic{font-size:16px}
+    .slot .n{font-size:12px}
+    .slot .t{font-size:8px;letter-spacing:.5px}
+    #title h1{font-size:46px}
+    #title p{font-size:15px;max-width:88vw}
+    #title .stat{padding:6px 11px}
+    #title .stat b{font-size:19px}
+    #bigmapCanvas{width:92vw;height:92vw}
+    #contracts{top:auto;bottom:140px;left:158px;width:auto;padding:6px 11px}
+    #contracts h3{margin:0;font-size:13px;white-space:nowrap}
+    #contractList{display:none}
+  }
+  @media (pointer:coarse){
+    #touch{display:block}
+    #controls{display:none}
+    #quest{max-width:46vw}
+    #minimapWrap{transform:scale(.72);transform-origin:top right}
+    #stick{position:absolute;left:22px;bottom:26px;width:128px;height:128px;border-radius:50%;
+      background:rgba(24,20,14,.4);border:2px solid rgba(245,233,207,.55);touch-action:none}
+    #knob{position:absolute;left:39px;top:39px;width:50px;height:50px;border-radius:50%;
+      background:rgba(255,217,138,.85)}
+    .tbtn{position:absolute;width:64px;height:64px;border-radius:50%;border:2px solid rgba(245,233,207,.6);
+      background:rgba(24,20,14,.55);color:#ffe9b0;font-size:22px;font-family:inherit;touch-action:none}
+    #btnE{right:26px;bottom:96px}
+    #btnJump{right:104px;bottom:30px}
+    #btnMap{right:26px;bottom:176px;width:52px;height:52px;font-size:15px}
+  }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="vignette"></div>
+<div id="quest" class="panel">
+  <h2 id="questTitle">The Emberfall Shards</h2>
+  <p id="questText">Elder Mara waits by the village well.</p>
+  <p class="obj" id="questObj">Talk to Elder Mara (E)</p>
+</div>
+<div id="contracts" class="panel"><h3 id="contractHead">📜 Contracts 0/6</h3><ul id="contractList"></ul></div>
+<div id="shards" class="panel">◆ Ember shards&nbsp; <span id="shardCount">0 / 5</span></div>
+<div id="compass" class="panel">N</div>
+<div id="minimapWrap" class="panel"><canvas id="minimap" width="190" height="190"></canvas><div class="cap">EMBERFALL VALE</div></div>
+
+<div id="progress" class="panel"><div class="lab">✦ VALE RESTORED <span id="progressPct">14%</span> ✦</div><div id="progressBar"><div id="progressFill"></div></div></div>
+<div id="region" class="panel"><h3 id="regionName">EMBER VILLAGE</h3><p id="regionSub">the ember colour returns</p></div>
+<div id="achieve" class="panel"><div class="big">🏆</div><h4 id="achieveTitle">Achievement</h4><p id="achieveSub">unlocked</p></div>
+<div id="inventory" class="panel">
+  <div class="slot"><div class="ic">◆</div><div class="n" id="invShards">0/5</div><div class="t">SHARDS</div></div>
+  <div class="slot"><div class="ic">🪙</div><div class="n" id="invCoins">0/17</div><div class="t">COINS</div></div>
+  <div class="slot"><div class="ic">🐟</div><div class="n" id="invFish">0</div><div class="t">FISH</div></div>
+  <div class="slot"><div class="ic">🏠</div><div class="n">13</div><div class="t">HOMES</div></div>
+  <div class="slot"><div class="ic">🗺️</div><div class="n" id="invRegions">1/7</div><div class="t">REGIONS</div></div>
+</div>
+<div id="controls" class="panel"><b>WASD</b> move · <b>Shift</b> sprint / gallop · <b>Space</b> jump, hold in a fall to <b>glide</b> · <b>E</b> talk / ride horse / sail / fish<br>
+<b>Mouse drag</b> camera · <b>Wheel</b> zoom · <b>N</b> map · <b>M</b> sound · doors open as you approach</div>
+<div id="toast" class="panel"></div>
+<div id="fade"></div>
+<div id="touch"><div id="stick"><div id="knob"></div></div>
+<button class="tbtn" id="btnE">E</button><button class="tbtn" id="btnJump">↑</button>
+<button class="tbtn" id="btnMap">MAP</button></div>
+<div id="bigmap"><div class="panel"><h2>MAP OF EMBERFALL VALE</h2><canvas id="bigmapCanvas" width="620" height="620"></canvas>
+<p style="margin:6px 0 2px;font-size:13px">Follow the amber road. ◆ marks an ember shard. Press N to close.</p></div></div>
+<div id="title">
+  <h1>Emberfall Vale</h1>
+  <div class="rule"></div>
+  <p>The vale has faded to ash-grey. Gather five ember shards, restore colour
+     region by region, and relight the lighthouse before nightfall.</p>
+  <div class="stats">
+    <div class="stat"><b>17</b><span>ENTERABLE BUILDINGS</span></div>
+    <div class="stat"><b>8</b><span>LANDMARKS</span></div>
+    <div class="stat"><b>6</b><span>SIDE CONTRACTS</span></div>
+    <div class="stat"><b>7</b><span>REGIONS TO RELIGHT</span></div>
+  </div>
+  <p style="font-size:15px">🐴 Ride the stable horse &nbsp;·&nbsp; ⛵ Sail the lake &amp; harbour &nbsp;·&nbsp; 🪂 Glide from the cliffs &nbsp;·&nbsp; 🏠 Enter 17 buildings</p>
+  <button id="play">▶ &nbsp;Begin the journey</button>
+  <p style="font-size:14px">WASD move · mouse camera · E interact · hold Space in a fall to glide</p>
+</div>
+<script src="vendor/three.min.js"></script>
+<script src="src/world.js"></script>
+<script src="src/props.js"></script>
+<script src="src/extras.js"></script>
+<script src="src/player.js"></script>
+<script src="src/traversal.js"></script>
+<script src="src/contracts.js"></script>
+<script src="src/hud.js"></script>
+<script src="src/main.js"></script>
+</body>
+</html>
